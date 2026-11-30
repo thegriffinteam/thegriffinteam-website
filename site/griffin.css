@@ -735,4 +735,4 @@ a:focus-visible, summary:focus-visible, button:focus-visible {
 .prose h2, .prose h3, .step__n, .step h3, .card h3, .sale__price, .post-year,
 .post-list a, .placecard__name, .help h3, .facet h3, .nbnav__n, .pcard__title, .card__n { font-weight: 600; }
 /* longer statements and quotes set in the heading font: a step heavier, not as heavy as titles */
-.who__copy p, .quote--big p, .meet__copy p:not(.meet__kicker), .nb-intro__lede, .tcard p { font-weight: 500; }
+.who__copy p, .quote--big p, .nb-intro__lede, .tcard p { font-weight: 500; }
