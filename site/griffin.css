@@ -727,3 +727,12 @@ a:focus-visible, summary:focus-visible, button:focus-visible {
 .flowchart > a { display: block; background: #fff; border: 1px solid rgba(1, 33, 105, 0.14); border-radius: 6px; overflow: hidden; }
 .flowchart img { display: block; width: 100%; height: auto; }
 .flowchart figcaption { margin-top: 0.85rem; font-size: 0.95rem; }
+
+/* headings (Nov 2026): Noto Serif Display at a heavier weight so headings stay
+   readable on phones. Brand guide allows 400 to 600. The logo name is left as is. */
+.sc-display, .sc-display em,
+.hero__card figcaption span:first-child, .ledger__n, .fact__n, .place h3, .way__n,
+.prose h2, .prose h3, .step__n, .step h3, .card h3, .sale__price, .post-year,
+.post-list a, .placecard__name, .help h3, .facet h3, .nbnav__n, .pcard__title, .card__n { font-weight: 600; }
+/* longer statements and quotes set in the heading font: a step heavier, not as heavy as titles */
+.who__copy p, .quote--big p, .nb-intro__lede, .tcard p { font-weight: 500; }
