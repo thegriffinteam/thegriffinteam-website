@@ -586,9 +586,46 @@ def build_neighborhoods():
 
 def build_testimonials():
     items = "".join(f'<blockquote class="tcard" data-sc-in><p>{esc(t)}</p><footer>{esc(n)}</footer></blockquote>' for n, t in REVIEWS)
-    body = f"""<section class="sc-section" style="padding-top:0"><div class="sc-wrap"><div class="tcards">{items}</div></div></section>{cta_band()}"""
+    body = f"""<section class="sc-section" style="padding-top:0"><div class="sc-wrap"><div class="tcards">{items}</div><p class="form__note" style="margin-top:2rem">Worked with Kelley? <a href="share-your-experience.html">Share your experience</a>.</p></div></section>{cta_band()}"""
     write("testimonials.html", page_shell(f"Client Testimonials | {NAME}, {TEAM}", "What clients say about working with Kelley Griffin, Coldwell Banker Distinctive Properties, in Fruita and Grand Junction, Colorado.", "testimonials.html",
         page_hero("Client words", "What my clients say", f"{NUMBER_WORDS.get(len(REVIEWS), len(REVIEWS))} of the people Kelley has helped, in their own words.", photo="client-words-monument.jpg", alt="Golden evening light on a sandstone cliff in the Colorado National Monument, above a grassy meadow and cottonwoods"), body))
+
+def build_share():
+    # Kelley sends this link to clients. The form emails her the testimonial (by FormSubmit, like the contact form)
+    # with a "Publish" link from netlify/functions/testimonial.mjs. Nothing goes on the site until she presses Publish.
+    body = f"""
+<section class="sc-section" style="padding-top:0"><div class="sc-wrap split">
+  <form class="form" id="share-form" method="POST" action="{FORM_ENDPOINT}" data-share="{FORM_ENDPOINT_AJAX}" data-link="/api/testimonial-link">
+    <input type="hidden" name="_subject" value="New testimonial from your website">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
+    <input type="hidden" name="_next" value="{SITE}/thanks-for-sharing">
+    <p class="form__hp" hidden><label>Leave this empty<input name="_honey" tabindex="-1" autocomplete="off"></label></p>
+    <div class="form__fields" style="display:grid;gap:1.5rem">
+      <div class="form__row"><label for="s-first">First name (required)<input id="s-first" name="first_name" type="text" required maxlength="40" autocomplete="given-name"></label><label for="s-last">Last name (required)<input id="s-last" name="last_name" type="text" required maxlength="40" autocomplete="family-name"></label></div>
+      <label for="s-email">Email (required, never shown)<input id="s-email" name="email" type="email" required autocomplete="email"></label>
+      <label for="s-words">Your experience working with Kelley (required)<textarea id="s-words" name="testimonial" rows="8" required minlength="10" maxlength="4000"></textarea></label>
+      <label class="form__check" for="s-ok" style="display:flex;gap:0.75rem;align-items:flex-start;text-transform:none;letter-spacing:normal;font-size:0.9rem;font-weight:300"><input id="s-ok" name="permission" type="checkbox" value="Yes, OK to share" required style="width:auto;margin-top:0.3rem">Kelley may share my words on her website with my first name and last initial.</label>
+      <p class="form__note">Your words go to Kelley first. She reads every one before it appears on the site. Your email is only for her to reach you. <a href="privacy.html">Privacy policy</a>.</p>
+      <div><button class="cta cta--solid" type="submit">Send to Kelley</button></div>
+    </div>
+    <div class="form__done" role="status" tabindex="-1"></div>
+  </form>
+  <div class="prose" data-sc-in>
+    <h2>Thank you for taking a minute.</h2>
+    <p>Kind words from past clients help the next family decide to pick up the phone. Say it however you like: what you were buying or selling, what was hard, what made the difference.</p>
+    <p><a class="link" href="testimonials.html">Read what other clients have said</a></p>
+  </div>
+</div></section>"""
+    doc = page_shell(f"Share Your Experience | {TEAM}", "Worked with Kelley Griffin? Share a few words about your experience buying or selling in the Grand Valley.", "share-your-experience.html",
+        page_hero("Client words", "Share your experience", "A few words about working with Kelley, in your own words."), body)
+    write("share-your-experience.html", doc.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"', 1))
+    body = f"""<section class="sc-section" style="padding-top:0"><div class="sc-wrap"><div class="prose" data-sc-in>
+<p>Kelley reads every note personally. It means a lot.</p>
+<p><a class="cta cta--solid" href="testimonials.html">Read more client words</a></p>
+</div></div></section>"""
+    doc = page_shell(f"Thank you | {TEAM}", "Your words were sent to Kelley Griffin.", "thanks-for-sharing.html", page_hero("Sent", "Thank you.", "Your words are on their way to Kelley."), body)
+    write("thanks-for-sharing.html", doc.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"', 1))
 
 def build_sold():
     items = "".join(f'<div class="sale" data-sc-in><div class="sale__pic"><img src="assets/{pic}" alt="{esc(addr)}" width="{img_size(pic)[0]}" height="{img_size(pic)[1]}" loading="lazy"></div><div class="sale__price">{price}</div><div class="sale__addr">{esc(addr)}</div><div class="sale__meta">Sold · {esc(meta)}</div></div>' for price, addr, meta, pic in SOLD)
@@ -633,7 +670,7 @@ def build_contact():
 def build_privacy():
     body = f"""<section class="sc-section" style="padding-top:0"><div class="sc-wrap"><div class="prose" data-sc-in>
 <p>This policy explains what happens to information you share on thegriffinteam.com, the website of {NAME}, {TEAM}, {BROKER}.</p>
-<h2>What I collect</h2><p>When you send the contact form, I receive the name, email, phone number, interest and message you type. I collect nothing else about you on purpose. Like every website host, mine keeps short-lived technical logs (such as IP address and browser type) to keep the site running and secure.</p>
+<h2>What I collect</h2><p>When you send the contact form, I receive the name, email, phone number, interest and message you type. When you share a testimonial, I receive your name, email and words; if you agree, I publish your words with your first name and last initial, never your email. I collect nothing else about you on purpose. Like every website host, mine keeps short-lived technical logs (such as IP address and browser type) to keep the site running and secure.</p>
 <h2>How I use it</h2><p>Only to answer you and help with your real estate question. Your message comes straight to my email. I never sell or rent your information, and I do not add you to a mailing list unless you ask.</p>
 <h2>Who else sees it</h2><p>My website host, Netlify, and my form provider, FormSubmit, process form messages on my behalf to deliver them to me. If you go on to work with me, your details are shared with {BROKER} as part of the transaction and handled under its privacy practices.</p>
 <h2>Cookies and tracking</h2><p>This site sets no advertising or tracking cookies. Fonts load from Google Fonts, which receives your IP address when your browser requests them.</p>
@@ -642,7 +679,7 @@ def build_privacy():
 <h2>Changes</h2><p>If this policy changes, the new version will be posted here with a new date.</p>
 <h2>Fair housing</h2><p>{NAME} is committed to the letter and spirit of U.S. fair housing law and the Equal Opportunity Act. Information on this site is believed reliable but not guaranteed.</p>
 </div></div></section>"""
-    write("privacy.html", page_shell(f"Privacy Policy | {TEAM}", "Privacy policy for thegriffinteam.com, the website of Kelley Griffin, Coldwell Banker Distinctive Properties.", "privacy.html", page_hero("Privacy", "Privacy policy", "Last updated November 2026."), body))
+    write("privacy.html", page_shell(f"Privacy Policy | {TEAM}", "Privacy policy for thegriffinteam.com, the website of Kelley Griffin, Coldwell Banker Distinctive Properties.", "privacy.html", page_hero("Privacy", "Privacy policy", "Last updated December 2026."), body))
 
 def build_thank_you():
     body = f"""<section class="sc-section" style="padding-top:0"><div class="sc-wrap"><div class="prose" data-sc-in>
@@ -762,7 +799,7 @@ def build_blog(posts):
     return [f"blog/{p['slug']}.html" for p in posts]
 
 # ------------------------------------------------------------------ run ----
-build_team(); build_guides(); build_neighborhoods(); build_testimonials(); build_sold(); build_contact(); build_privacy(); build_thank_you(); build_404()
+build_team(); build_guides(); build_neighborhoods(); build_testimonials(); build_share(); build_sold(); build_contact(); build_privacy(); build_thank_you(); build_404()
 post_pages = build_blog(load_posts())
 
 pages = ["index.html", "team.html", "buyers-guide.html", "sellers-guide.html", "neighborhoods.html"] + [f"neighborhood-{p['slug']}.html" for p in PLACES] + ["testimonials.html", "sold.html", "contact.html", "privacy.html", "blog/index.html"] + post_pages

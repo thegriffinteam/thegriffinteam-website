@@ -67,7 +67,9 @@ Add an entry to the top of `content/recent-sales.json`:
 Prepare the photo with `tools/add_photo.py inbox/<file> 123-main-st sold`. Use the closed price only if Kelley gives it. Keep the list to the best 9 to 12 sales; ask her before removing one.
 
 ### Add a client testimonial
-Add `{ "name": "First name and last initial", "words": "Their exact words." }` to `content/testimonials.json`. Use the client's words exactly, fixing only obvious typos. Never invent or polish praise. Drop any sentence that names another brokerage. Ask Kelley before adding if the client hasn't said it can be shared.
+Clients can send their own at **/share-your-experience** (Kelley sends them the link). Kelley gets each one by email with a **Publish on your website** button that adds it to the site after she checks it; how it works is in `docs/testimonial-form.md`. When she asks you to add one by hand instead:
+
+Add `{ "name": "First name and last initial", "words": "Their exact words." }` to the **end** of `content/testimonials.json` (the home page quotes the first four by position). Use the client's words exactly, fixing only obvious typos. Never invent or polish praise. Drop any sentence that names another brokerage. Ask Kelley before adding if the client hasn't said it can be shared.
 
 ### Change words on a page
 Find the sentence in `src/build.py` (search for a few distinctive words) and edit it there. Keep the HTML around it unchanged.

@@ -161,5 +161,34 @@
     f.addEventListener('input', function () { f.classList.remove("is-sent"); status.textContent = ''; });
   });
 
+  /* ---- share-your-experience form: asks the site for a signed "Publish" link for Kelley, then sends
+     everything to Kelley by FormSubmit. If the link can't be made, the email still goes, just without it. ---- */
+  Array.prototype.forEach.call(document.querySelectorAll("form.form[data-share]"), function (f) {
+    var btn = f.querySelector('button[type="submit"]');
+    var status = f.querySelector('.form__done');
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!f.checkValidity()) { f.reportValidity(); return; }
+      btn.disabled = true;
+      var data = {}; new FormData(f).forEach(function (v, k) { data[k] = v; });
+      var post = function (url, body) { return fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(body) }); };
+      post(f.getAttribute("data-link"), data)
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .catch(function () { return {}; })
+        .then(function (j) {
+          if (j && j.link) data["Publish on your website"] = j.link;
+          return post(f.getAttribute("data-share"), data);
+        })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) !== "true") throw new Error(j.message || r.status); }); })
+        .then(function () { window.location.href = "/thanks-for-sharing"; })
+        .catch(function () {
+          btn.disabled = false;
+          status.textContent = "That didn’t go through. Please try again, or email Kelley at kelley@thegriffinteam.com.";
+          f.classList.add("is-sent"); status.focus();
+        });
+    });
+    f.addEventListener('input', function () { f.classList.remove("is-sent"); status.textContent = ''; });
+  });
+
   /* ---- counters outside acts tick once on entry via the engine; nothing else here ---- */
 })();
